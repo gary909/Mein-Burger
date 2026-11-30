@@ -951,6 +951,36 @@
     .browse-list {
       display: grid;
       gap: 0.6rem;
+      scroll-margin-top: 5rem;
+    }
+
+    .browse-pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      margin: 1rem 0 2rem;
+    }
+
+    .browse-page-btn {
+      min-width: 2.2rem;
+      text-align: center;
+    }
+
+    .browse-page-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .browse-page-info,
+    .browse-page-ellipsis {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .browse-page-info {
+      margin-left: 0.35rem;
     }
 
     .browse-item {
@@ -1877,8 +1907,8 @@
         <button class="menu-tile menu-tile--browse menu-tile--full" data-target="browse" type="button">
           <span class="menu-icon" aria-hidden="true">📚</span>
           <span class="menu-tile-title" data-i18n="home.browse.title">Alle Fragen</span>
-          <span class="menu-tile-sub" data-i18n="home.browse.sub">Alle 460 Fragen mit markierten Antworten und Erläuterungen</span>
-          <span class="menu-tile-meta" data-i18n="home.browse.meta">300 Bundesfragen + 160 Landesfragen</span>
+          <span class="menu-tile-sub" data-i18n="home.browse.sub">Alle 300 Bundesfragen mit markierten Antworten und Erläuterungen</span>
+          <span class="menu-tile-meta" data-i18n="home.browse.meta">300 Bundesfragen, 30 pro Seite</span>
         </button>
       </div>
 
@@ -2091,7 +2121,7 @@
         <ul class="info-list">
           <li data-i18n-html="about.features.li1"><strong>20 feste Übungstests</strong> und eine <strong>Zufalls-Prüfung</strong> mit je 33 Fragen.</li>
           <li data-i18n-html="about.features.li2"><strong>Landesfragen</strong> für alle 16 Bundesländer – alle 10 Fragen je Land.</li>
-          <li data-i18n-html="about.features.li3"><strong>Alle 460 Fragen</strong> zum Nachschlagen, mit markierter Antwort und Erläuterung.</li>
+          <li data-i18n-html="about.features.li3"><strong>Alle 300 Bundesfragen</strong> zum Nachschlagen, mit markierter Antwort und Erläuterung.</li>
           <li data-i18n-html="about.features.li4"><strong>100 B1-Wörter</strong> aus Politik, Verwaltung und Alltag.</li>
           <li data-i18n="about.features.li5">Deutsch und Englisch, Bilder, Timer und Lernfortschritt direkt im Browser.</li>
         </ul>
@@ -2163,7 +2193,7 @@
       <div class="page-head">
         <button class="back-link" data-target="home" type="button" data-i18n="global.backHome">← Startseite</button>
         <h1 class="page-title" data-i18n="browse.page.title">Alle Fragen</h1>
-        <p class="page-subtitle" data-i18n="browse.page.subtitle">Alle 460 Fragen mit markierter richtiger Antwort und Erläuterung – zum Lesen und Wiederholen.</p>
+        <p class="page-subtitle" data-i18n="browse.page.subtitle">Alle 300 Bundesfragen mit markierter richtiger Antwort und Erläuterung – zum Lesen und Wiederholen.</p>
       </div>
 
       <div class="toolbar-card">
@@ -2173,18 +2203,13 @@
         </label>
 
         <div class="filter-chips" id="browseTopics" role="group" aria-label="Themen" data-i18n-aria="browse.topics.aria">
-          <button class="chip active" data-browse-topic="all" type="button" data-i18n="browse.filter.all">Alle (460)</button>
+          <button class="chip active" data-browse-topic="all" type="button" data-i18n="browse.filter.all">Alle (300)</button>
           <button class="chip" data-browse-topic="democracy" type="button" data-i18n="browse.filter.democracy">Demokratie (150)</button>
           <button class="chip" data-browse-topic="history" type="button" data-i18n="browse.filter.history">Geschichte (100)</button>
           <button class="chip" data-browse-topic="society" type="button" data-i18n="browse.filter.society">Gesellschaft (50)</button>
-          <button class="chip" data-browse-topic="state" type="button" data-i18n="browse.filter.state">Landesfragen (160)</button>
         </div>
 
         <div class="toolbar-row">
-          <label class="select-inline">
-            <span class="field-label" data-i18n="browse.state.label">Bundesland (nur Landesfragen)</span>
-            <select id="browseStateSelect" class="select-input" disabled></select>
-          </label>
           <label class="toggle-inline">
             <input type="checkbox" id="browseAnswersToggle" checked />
             <span data-i18n="browse.answers">Antworten anzeigen</span>
@@ -2194,6 +2219,7 @@
 
       <p class="result-count" id="browseCount" data-i18n="browse.loading">Fragen werden geladen …</p>
       <div id="browseList" class="browse-list"></div>
+      <nav id="browsePagination" class="browse-pagination" aria-label="Seitennavigation" data-i18n-aria="browse.page.aria"></nav>
     </section>
 
     <!-- ======================================================================
@@ -2399,6 +2425,7 @@
     };
 
     let BROWSE_QUESTIONS = [];
+    const BROWSE_PAGE_SIZE = 30;
 
     const STORAGE_KEY = "einbuergerungstest_trainer_v3";
 
@@ -2426,8 +2453,8 @@
       examPassMark: 17,
       statePracticeResults: {},
       browseTopic: "all",
-      browseState: "all",
       browseSearch: "",
+      browsePage: 1,
       browseAnswersVisible: true,
       vocabSearch: "",
       vocabTheme: "all",
@@ -2783,10 +2810,10 @@
       vocabList: document.getElementById("vocabList"),
       browseSearch: document.getElementById("browseSearch"),
       browseTopics: document.getElementById("browseTopics"),
-      browseStateSelect: document.getElementById("browseStateSelect"),
       browseAnswersToggle: document.getElementById("browseAnswersToggle"),
       browseCount: document.getElementById("browseCount"),
       browseList: document.getElementById("browseList"),
+      browsePagination: document.getElementById("browsePagination"),
       modalBackdrop: document.getElementById("modalBackdrop"),
       modalTitle: document.getElementById("modalTitle"),
       modalBody: document.getElementById("modalBody"),
@@ -2818,7 +2845,6 @@
       updateCoverageBars();
       renderTestCards();
       buildBrowseQuestions();
-      populateBrowseStates();
       renderStateCards();
       renderVocabulary();
       renderBrowseList();
@@ -3006,38 +3032,11 @@
     }
 
     function buildBrowseQuestions() {
-      const general = DATASET.general.map(question => ({
+      BROWSE_QUESTIONS = DATASET.general.map(question => ({
         ...question,
         categoryKey: question.topic,
         categoryLabel: CATEGORY_LABELS[question.topic] || question.topic
       }));
-
-      const states = [];
-      Object.entries(DATASET.states).forEach(([code, list]) => {
-        const bl = BUNDESLAENDER.find(candidate => candidate.code === code);
-        list.forEach(question => {
-          states.push({
-            ...question,
-            categoryKey: "state",
-            categoryLabel: `Bundesland: ${bl ? bl.name : code}`,
-            stateCode: code
-          });
-        });
-      });
-
-      BROWSE_QUESTIONS = general.concat(states);
-    }
-
-    function populateBrowseStates() {
-      if (!els.browseStateSelect) return;
-      els.browseStateSelect.innerHTML = `<option value="all">${t("browse.state.all")}</option>`;
-      BUNDESLAENDER.forEach(bl => {
-        const option = document.createElement("option");
-        option.value = bl.code;
-        option.textContent = stateName(bl.code);
-        els.browseStateSelect.appendChild(option);
-      });
-      els.browseStateSelect.value = state.browseState;
     }
 
     function renderBrowseList() {
@@ -3046,7 +3045,6 @@
       const query = state.browseSearch.trim().toLowerCase();
       const filtered = BROWSE_QUESTIONS.filter(item => {
         if (state.browseTopic !== "all" && item.categoryKey !== state.browseTopic) return false;
-        if (state.browseTopic === "state" && state.browseState !== "all" && item.stateCode !== state.browseState) return false;
         if (!query) return true;
 
         const haystack = [
@@ -3055,7 +3053,7 @@
           item.en,
           item.expDe,
           item.expEn,
-          categoryLabel(item.categoryKey, item.stateCode),
+          categoryLabel(item.categoryKey),
           ...item.optionsDe,
           ...item.optionsEn
         ].filter(Boolean).join(" ").toLowerCase();
@@ -3063,17 +3061,65 @@
         return haystack.includes(query);
       });
 
-      if (els.browseStateSelect) {
-        els.browseStateSelect.disabled = state.browseTopic !== "state";
+      const totalPages = Math.max(1, Math.ceil(filtered.length / BROWSE_PAGE_SIZE));
+      state.browsePage = Math.min(Math.max(1, state.browsePage), totalPages);
+      const startIndex = (state.browsePage - 1) * BROWSE_PAGE_SIZE;
+      const pageItems = filtered.slice(startIndex, startIndex + BROWSE_PAGE_SIZE);
+
+      els.browseCount.textContent = filtered.length
+        ? t("browse.range", {
+            start: startIndex + 1,
+            end: startIndex + pageItems.length,
+            total: filtered.length
+          })
+        : t("browse.count", { shown: 0, total: BROWSE_QUESTIONS.length });
+
+      els.browseList.innerHTML = pageItems.length
+        ? pageItems.map(browseItemHtml).join("")
+        : `<div class="browse-empty">${t("browse.empty")}</div>`;
+
+      renderBrowsePagination(totalPages, filtered.length);
+    }
+
+    function renderBrowsePagination(totalPages, totalItems) {
+      if (!els.browsePagination) return;
+      if (totalItems === 0 || totalPages <= 1) {
+        els.browsePagination.innerHTML = "";
+        return;
       }
 
-      els.browseCount.textContent = t("browse.count", {
-        shown: filtered.length,
-        total: BROWSE_QUESTIONS.length
+      const page = state.browsePage;
+      const parts = [];
+      parts.push(`<button type="button" class="chip browse-page-btn" data-browse-page="${page - 1}" ${page === 1 ? "disabled" : ""}>${t("browse.page.prev")}</button>`);
+
+      paginationPages(page, totalPages).forEach(value => {
+        if (value === null) {
+          parts.push(`<span class="browse-page-ellipsis" aria-hidden="true">\u2026</span>`);
+          return;
+        }
+
+        const active = value === page;
+        parts.push(`<button type="button" class="chip browse-page-btn${active ? " active" : ""}" data-browse-page="${value}"${active ? ' aria-current="page"' : ""} aria-label="${t("browse.page.go", { page: value })}">${value}</button>`);
       });
-      els.browseList.innerHTML = filtered.length
-        ? filtered.map(browseItemHtml).join("")
-        : `<div class="browse-empty">${t("browse.empty")}</div>`;
+
+      parts.push(`<button type="button" class="chip browse-page-btn" data-browse-page="${page + 1}" ${page === totalPages ? "disabled" : ""}>${t("browse.page.next")}</button>`);
+      parts.push(`<span class="browse-page-info">${t("browse.page.info", { page, pages: totalPages })}</span>`);
+      els.browsePagination.innerHTML = parts.join("");
+    }
+
+    function paginationPages(current, total) {
+      if (total <= 20) {
+        return Array.from({ length: total }, (_, index) => index + 1);
+      }
+
+      const points = new Set([1, total, current - 1, current, current + 1]);
+      const sorted = [...points].filter(page => page >= 1 && page <= total).sort((a, b) => a - b);
+      const result = [];
+      sorted.forEach((page, index) => {
+        if (index > 0 && page - sorted[index - 1] > 1) result.push(null);
+        result.push(page);
+      });
+      return result;
     }
 
     function browseItemHtml(item) {
@@ -3102,7 +3148,7 @@
           </div>`
         : "";
 
-      return `<details class="browse-item">
+      return `<details class="browse-item" open>
         <summary>
           <span class="browse-id">${escapeHtml(item.id)}</span>
           <span class="browse-question">${escapeHtml(item.de)}${questionEn}</span>
@@ -3615,7 +3661,6 @@
       updateGlobalLangUI();
       updateHeaderBackLabel();
       populateStateSelect();
-      populateBrowseStates();
       updateStateLabels();
       updateCoverageBars();
       renderTestCards();
@@ -3804,6 +3849,7 @@
       if (els.browseSearch) {
         els.browseSearch.addEventListener("input", event => {
           state.browseSearch = event.target.value;
+          state.browsePage = 1;
           renderBrowseList();
         });
       }
@@ -3813,21 +3859,23 @@
           const chip = event.target.closest("[data-browse-topic]");
           if (!chip) return;
           state.browseTopic = chip.dataset.browseTopic;
+          state.browsePage = 1;
           els.browseTopics.querySelectorAll("[data-browse-topic]").forEach(button => {
             button.classList.toggle("active", button === chip);
           });
-          if (state.browseTopic !== "state") {
-            state.browseState = "all";
-            if (els.browseStateSelect) els.browseStateSelect.value = "all";
-          }
           renderBrowseList();
         });
       }
 
-      if (els.browseStateSelect) {
-        els.browseStateSelect.addEventListener("change", event => {
-          state.browseState = event.target.value;
+      if (els.browsePagination) {
+        els.browsePagination.addEventListener("click", event => {
+          const button = event.target.closest("[data-browse-page]");
+          if (!button || button.disabled) return;
+          const page = Number(button.dataset.browsePage);
+          if (!Number.isInteger(page)) return;
+          state.browsePage = page;
           renderBrowseList();
+          els.browseList.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       }
 
@@ -3837,7 +3885,6 @@
           renderBrowseList();
         });
       }
-
       document.querySelectorAll(".filter-tab").forEach(tab => {
         tab.addEventListener("click", () => {
           document.querySelectorAll(".filter-tab").forEach(t => t.classList.remove("active"));

@@ -29,8 +29,8 @@ window.I18N = {
     "home.vocab.sub": "Wichtige Begriffe aus Alltag, Verwaltung und Politik",
     "home.vocab.meta": "100 Wörter · Deutsch & Englisch",
     "home.browse.title": "Alle Fragen",
-    "home.browse.sub": "Alle 460 Fragen mit markierten Antworten und Erläuterungen",
-    "home.browse.meta": "300 Bundesfragen + 160 Landesfragen",
+    "home.browse.sub": "Alle 300 Bundesfragen mit markierten Antworten und Erläuterungen",
+    "home.browse.meta": "300 Bundesfragen, 30 pro Seite",
     "home.progress.tests": "/20 Tests",
     "home.progress.seen": "Fragen gesehen",
     "home.progress.states": "/16 Bundesländer geübt",
@@ -53,7 +53,7 @@ window.I18N = {
     "about.features.title": "Was diese App bietet",
     "about.features.li1": "<strong>20 feste Übungstests</strong> und eine <strong>Zufalls-Prüfung</strong> mit je 33 Fragen.",
     "about.features.li2": "<strong>Landesfragen</strong> für alle 16 Bundesländer – alle 10 Fragen je Land.",
-    "about.features.li3": "<strong>Alle 460 Fragen</strong> zum Nachschlagen, mit markierter Antwort und Erläuterung.",
+    "about.features.li3": "<strong>Alle 300 Bundesfragen</strong> zum Nachschlagen, mit markierter Antwort und Erläuterung.",
     "about.features.li4": "<strong>100 B1-Wörter</strong> aus Politik, Verwaltung und Alltag.",
     "about.features.li5": "Deutsch und Englisch, Bilder, Timer und Lernfortschritt direkt im Browser.",
     "about.source.title": "Quelle und Hinweis",
@@ -97,8 +97,8 @@ window.I18N = {
     "home.vocab.sub": "Important words from everyday life, administration and politics",
     "home.vocab.meta": "100 words · German & English",
     "home.browse.title": "All questions",
-    "home.browse.sub": "All 460 questions with highlighted answers and explanations",
-    "home.browse.meta": "300 federal questions + 160 state questions",
+    "home.browse.sub": "All 300 federal questions with highlighted answers and explanations",
+    "home.browse.meta": "300 federal questions, 30 per page",
     "home.progress.tests": "/20 tests",
     "home.progress.seen": "questions seen",
     "home.progress.states": "/16 federal states practised",
@@ -121,7 +121,7 @@ window.I18N = {
     "about.features.title": "What this app offers",
     "about.features.li1": "<strong>20 fixed practice tests</strong> and a <strong>random exam</strong> with 33 questions each.",
     "about.features.li2": "<strong>State questions</strong> for all 16 federal states – all 10 questions for each state.",
-    "about.features.li3": "<strong>All 460 questions</strong> to look up, with the correct answer highlighted and an explanation.",
+    "about.features.li3": "<strong>All 300 federal questions</strong> to look up, with the correct answer highlighted and an explanation.",
     "about.features.li4": "<strong>100 B1 words</strong> from politics, administration and everyday life.",
     "about.features.li5": "German and English, images, a timer and progress saved directly in your browser.",
     "about.source.title": "Source and disclaimer",
@@ -187,15 +187,12 @@ Object.assign(window.I18N.de, {
   "vocab.empty": "Keine Wörter gefunden.",
 
   "browse.page.title": "Alle Fragen",
-  "browse.page.subtitle": "Alle 460 Fragen mit markierter richtiger Antwort und Erläuterung – zum Lesen und Wiederholen.",
+  "browse.page.subtitle": "Alle 300 Bundesfragen mit markierter richtiger Antwort und Erläuterung – zum Lesen und Wiederholen.",
   "browse.search.placeholder": "Frage, Antwort oder Erläuterung suchen …",
-  "browse.filter.all": "Alle (460)",
+  "browse.filter.all": "Alle (300)",
   "browse.filter.democracy": "Demokratie (150)",
   "browse.filter.history": "Geschichte (100)",
   "browse.filter.society": "Gesellschaft (50)",
-  "browse.filter.state": "Landesfragen (160)",
-  "browse.state.label": "Bundesland (nur Landesfragen)",
-  "browse.state.all": "Alle Bundesländer",
   "browse.answers": "Antworten anzeigen",
   "browse.count": "{shown} von {total} Fragen",
   "browse.empty": "Keine Fragen gefunden.",
@@ -250,15 +247,12 @@ Object.assign(window.I18N.en, {
   "vocab.empty": "No words found.",
 
   "browse.page.title": "All questions",
-  "browse.page.subtitle": "All 460 questions with the correct answer highlighted and an explanation – for reading and revision.",
+  "browse.page.subtitle": "All 300 federal questions with the correct answer highlighted and an explanation – for reading and revision.",
   "browse.search.placeholder": "Search questions, answers or explanations …",
-  "browse.filter.all": "All (460)",
+  "browse.filter.all": "All (300)",
   "browse.filter.democracy": "Democracy (150)",
   "browse.filter.history": "History (100)",
   "browse.filter.society": "Society (50)",
-  "browse.filter.state": "State questions (160)",
-  "browse.state.label": "Federal state (state questions only)",
-  "browse.state.all": "All federal states",
   "browse.answers": "Show answers",
   "browse.count": "{shown} of {total} questions",
   "browse.empty": "No questions found.",
@@ -424,4 +418,22 @@ Object.assign(window.I18N.en, {
   "results.item.wrong": "Wrong",
   "results.item.open": "Not answered",
   "results.question": "Question {n}"
+});
+
+Object.assign(window.I18N.de, {
+  "browse.range": "Fragen {start}\u2013{end} von {total}",
+  "browse.page.prev": "\u2190 Zur\u00fcck",
+  "browse.page.next": "Weiter \u2192",
+  "browse.page.info": "Seite {page} von {pages}",
+  "browse.page.aria": "Seitennavigation",
+  "browse.page.go": "Seite {page}"
+});
+
+Object.assign(window.I18N.en, {
+  "browse.range": "Questions {start}\u2013{end} of {total}",
+  "browse.page.prev": "\u2190 Previous",
+  "browse.page.next": "Next \u2192",
+  "browse.page.info": "Page {page} of {pages}",
+  "browse.page.aria": "Page navigation",
+  "browse.page.go": "Page {page}"
 });
