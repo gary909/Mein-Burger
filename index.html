@@ -1009,16 +1009,18 @@
     }
 
     .browse-item summary::after {
-      content: "+";
-      margin-left: 0;
+      content: "";
+      width: 0.45rem;
+      height: 0.45rem;
+      margin-top: 0.3rem;
+      border-right: 2px solid var(--text-muted);
+      border-bottom: 2px solid var(--text-muted);
+      transform: rotate(-45deg);
       flex: 0 0 auto;
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--text-muted);
     }
 
     .browse-item[open] summary::after {
-      content: "−";
+      transform: rotate(45deg);
     }
 
     .browse-id {
