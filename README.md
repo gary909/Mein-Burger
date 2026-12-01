@@ -11,7 +11,7 @@ An app to help you pass the German Citizenship test (Einbürgerungstest).
 - **20 practice tests + a random exam**, each with the 33-question structure (18 democracy, 9 history, 3 society, 3 state), 60-minute timer and the official pass mark of **17/33**.
 - **Full fixed-test coverage**: the 20 fixed tests use a deterministic, coverage-aware rotation. Tests **1–17 cover all 300 federal questions**; tests 18–20 are bonus/review tests with repeats. The random exam still prioritises unseen questions.
 - **Landesfragen practice**: choose any Bundesland and practise all 10 state questions, untimed, with score and full review.
-- **All 300 federal questions** in a searchable/filterable browser, 30 per page with expanded answers and explanations. State questions stay in the separate Landesfragen section.
+- **All 300 federal questions** in a searchable/filterable browser, 30 per page with expanded answers and explanations, labelled with the official **Aufgabe 1–300** numbering. State questions stay in the separate Landesfragen section.
 - **100 B1 vocabulary entries** (article/plural, English, example sentences) grouped by theme.
 - **German and English** question text, answer options and explanations.
 - **Full German/English interface**: the EN toggle in the header translates the whole UI (home, About, tests, states, vocabulary, browse, exam controls and results). Questions remain in German with the English translation underneath; vocabulary English translations are shown only in EN mode.

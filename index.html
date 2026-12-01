@@ -3051,6 +3051,9 @@
 
         const haystack = [
           item.id,
+          item.bamfNo,
+          `aufgabe ${item.bamfNo}`,
+          `question ${item.bamfNo}`,
           item.de,
           item.en,
           item.expDe,
@@ -3127,6 +3130,10 @@
     function browseItemHtml(item) {
       const letters = ["A", "B", "C", "D"];
       const showAnswers = state.browseAnswersVisible;
+      const officialNumber = item.bamfNo != null
+        ? t("browse.questionNo", { n: item.bamfNo })
+        : item.id;
+
       const questionEn = state.showEnglishGlobal
         ? `<span class="browse-en">${escapeHtml(item.en)}</span>`
         : "";
@@ -3152,7 +3159,7 @@
 
       return `<details class="browse-item" open>
         <summary>
-          <span class="browse-id">${escapeHtml(item.id)}</span>
+          <span class="browse-id">${escapeHtml(officialNumber)}</span>
           <span class="browse-question">${escapeHtml(item.de)}${questionEn}</span>
           <span class="browse-badge">${escapeHtml(categoryLabel(item.categoryKey, item.stateCode))}</span>
         </summary>
