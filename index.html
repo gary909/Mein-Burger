@@ -86,6 +86,12 @@
       top: 0;
       z-index: 30;
       box-shadow: var(--shadow-sm);
+      transition: transform 0.22s ease;
+      will-change: transform;
+    }
+
+    header.header-hidden {
+      transform: translateY(-100%);
     }
 
     .header-inner {
@@ -2846,6 +2852,7 @@
       browseView: document.getElementById("browseView"),
       examView: document.getElementById("examView"),
       resultsView: document.getElementById("resultsView"),
+      header: document.querySelector("header"),
       brandHomeBtn: document.getElementById("brandHomeBtn"),
       headerHomeBtn: document.getElementById("headerHomeBtn"),
       timerDisplay: document.getElementById("timerDisplay"),
@@ -3312,11 +3319,46 @@
       }
 
       updateHomeStats();
+      resetExamHeader();
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    let lastExamScrollY = window.scrollY;
+
+    function resetExamHeader() {
+      if (!els.header) return;
+      els.header.classList.remove("header-hidden");
+      lastExamScrollY = window.scrollY;
+    }
+
+    function updateExamHeaderVisibility() {
+      if (!els.header) return;
+
+      const examActive = !els.examView.classList.contains("hidden");
+      const mobile = window.matchMedia("(max-width: 860px)").matches;
+      const y = Math.max(0, window.scrollY);
+
+      if (!examActive || !mobile) {
+        els.header.classList.remove("header-hidden");
+        lastExamScrollY = y;
+        return;
+      }
+
+      if (y <= 48) {
+        els.header.classList.remove("header-hidden");
+      } else if (y > lastExamScrollY + 8) {
+        els.header.classList.add("header-hidden");
+      } else if (y < lastExamScrollY - 8) {
+        els.header.classList.remove("header-hidden");
+      }
+
+      lastExamScrollY = y;
     }
 
     function scrollToExamTop() {
       window.scrollTo(0, 0);
+      if (els.header) els.header.classList.remove("header-hidden");
+      lastExamScrollY = 0;
     }
 
     function startExam(testId) {
@@ -4011,6 +4053,11 @@
           hideModal();
         }
       });
+
+      window.addEventListener("scroll", updateExamHeaderVisibility, { passive: true });
+      document.addEventListener("scroll", updateExamHeaderVisibility, { passive: true });
+
+      window.addEventListener("resize", updateExamHeaderVisibility);
     }
 
     window.addEventListener("DOMContentLoaded", init);
