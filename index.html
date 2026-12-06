@@ -1837,6 +1837,94 @@
       background: var(--surface);
       margin-top: auto;
     }
+
+    /* Prevent narrow screens from expanding past the viewport. */
+    @media (max-width: 760px) {
+      .coverage-bars,
+      .config-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .cov-bar-group {
+        min-width: 0;
+      }
+
+      .cov-bar-group label {
+        flex-wrap: wrap;
+        gap: 0.25rem;
+      }
+
+      .vocab-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .vocab-card {
+        min-width: 0;
+      }
+
+      .vocab-head {
+        flex-wrap: wrap;
+      }
+
+      .vocab-word {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .q-meta-bar > div {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .q-meta-bar > div:last-child,
+      .nav-arrows,
+      .filter-tabs,
+      .modal-actions,
+      .rev-opt {
+        flex-wrap: wrap;
+      }
+
+      .nav-arrows,
+      .filter-tabs,
+      .modal-actions,
+      .rev-opt {
+        max-width: 100%;
+      }
+
+      .option-content,
+      .browse-question,
+      .browse-option > span:nth-child(2),
+      .rev-opt > span:first-child,
+      .q-text-de,
+      .q-text-en,
+      .option-de,
+      .option-en,
+      .browse-explanation,
+      .explanation-box {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .browse-item summary {
+        flex-wrap: wrap;
+      }
+
+      .browse-question {
+        flex: 1 1 100%;
+        order: 4;
+      }
+
+      .browse-badge {
+        order: 2;
+      }
+
+      .browse-item summary::after {
+        order: 3;
+      }
+    }
+
   </style>
 </head>
 <body>
