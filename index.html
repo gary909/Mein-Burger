@@ -3478,10 +3478,14 @@
       const total = state.questions.length;
 
       updateExamTitleBadge();
-      els.questionProgressText.textContent = t("exam.progress", {
+      const progressLabel = t("exam.progress", {
         current: state.currentIndex + 1,
         total
       });
+      const officialNumber = state.activeTestId === "random" && q.bamfNo != null
+        ? ` (${t("browse.questionNo", { n: q.bamfNo })})`
+        : "";
+      els.questionProgressText.textContent = `${progressLabel}${officialNumber}`;
 
       els.questionCategoryBadge.textContent = categoryLabel(q.categoryKey, state.selectedState);
       els.questionCategoryBadge.className = `cat-badge ${q.categoryKey}`;
