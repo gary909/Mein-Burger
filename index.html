@@ -3482,7 +3482,9 @@
         current: state.currentIndex + 1,
         total
       });
-      const officialNumber = state.activeTestId === "random" && q.bamfNo != null
+      const showOfficialNumber =
+        state.examKind === "test" || state.examKind === "random";
+      const officialNumber = showOfficialNumber && q.bamfNo != null
         ? ` (${t("browse.questionNo", { n: q.bamfNo })})`
         : "";
       els.questionProgressText.textContent = `${progressLabel}${officialNumber}`;
