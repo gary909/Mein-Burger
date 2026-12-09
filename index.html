@@ -3802,6 +3802,72 @@
       els.globalLangLabel.textContent = t(state.showEnglishGlobal ? "global.langOn" : "global.langOff");
     }
 
+    function captureScrollAnchor() {
+      const snapshot = { y: window.scrollY, anchor: null };
+      document.documentElement.style.overflowAnchor = "none";
+      document.body.style.overflowAnchor = "none";
+      const headerHeight = els.header ? els.header.offsetHeight : 0;
+      const pointX = Math.max(1, Math.min(window.innerWidth - 1, Math.floor(window.innerWidth / 2)));
+      const pointY = Math.min(window.innerHeight - 1, Math.floor(headerHeight + 24));
+      const target = document.elementFromPoint(pointX, pointY);
+
+      const selector = "#questionTextDe, #questionTextEn, .q-meta-bar, .browse-item, .vocab-card, .review-item, .test-card, .state-card, .option-btn";
+      let candidate = target ? target.closest(selector) : null;
+      if (!candidate) {
+        const candidates = [...document.querySelectorAll(selector)];
+        candidate = candidates.find(el => {
+          const rect = el.getBoundingClientRect();
+          return rect.top >= headerHeight && rect.top < window.innerHeight;
+        }) || candidates.find(el => el.getBoundingClientRect().bottom > headerHeight + 1) || null;
+      }
+      if (!candidate) return snapshot;
+
+      if (candidate.id === "questionTextDe" || candidate.id === "questionTextEn") {
+        snapshot.anchor = {
+          element: candidate,
+          top: candidate.getBoundingClientRect().top
+        };
+        return snapshot;
+      }
+
+      const parent = candidate.parentElement;
+      const index = parent ? [...parent.children].indexOf(candidate) : -1;
+      if (parent && index >= 0) {
+        snapshot.anchor = {
+          parent,
+          index,
+          top: candidate.getBoundingClientRect().top
+        };
+      }
+
+      return snapshot;
+    }
+
+    function restoreScrollAnchor(snapshot) {
+      let targetY = snapshot.y;
+
+      if (snapshot.anchor) {
+        const anchor = snapshot.anchor;
+        const node = anchor.element && anchor.element.isConnected
+          ? anchor.element
+          : anchor.parent && anchor.parent.children[anchor.index];
+
+        if (node) {
+          targetY += node.getBoundingClientRect().top - anchor.top;
+        }
+      }
+
+      const finalY = Math.max(0, Math.round(targetY));
+      const apply = () => window.scrollTo(0, finalY);
+      apply();
+      requestAnimationFrame(apply);
+      setTimeout(() => {
+        apply();
+        document.documentElement.style.overflowAnchor = "";
+        document.body.style.overflowAnchor = "";
+      }, 0);
+    }
+
     function refreshLanguage() {
       applyLanguage();
       updateGlobalLangUI();
@@ -3827,10 +3893,12 @@
 
     function bindEvents() {
       els.globalLangToggle.addEventListener("click", () => {
+        const scrollSnapshot = captureScrollAnchor();
         state.showEnglishGlobal = !state.showEnglishGlobal;
         state.singleQuestionEnVisible = false;
         savePersistedState();
         refreshLanguage();
+        restoreScrollAnchor(scrollSnapshot);
       });
 
       els.stateSelect.addEventListener("change", e => {
@@ -3885,8 +3953,10 @@
       });
 
       els.singleLangBtn.addEventListener("click", () => {
+        const scrollSnapshot = captureScrollAnchor();
         state.singleQuestionEnVisible = !state.singleQuestionEnVisible;
         renderQuestion();
+        restoreScrollAnchor(scrollSnapshot);
       });
 
       els.flagQuestionBtn.addEventListener("click", () => {
